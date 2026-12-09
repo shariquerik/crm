@@ -514,14 +514,6 @@ standard_dropdown_items = [
 		"is_standard": 1,
 	},
 	{
-		"name1": "customize_sidebar",
-		"label": "Customize sidebar",
-		"type": "Route",
-		"icon": "panel-left",
-		"route": "#",
-		"is_standard": 1,
-	},
-	{
 		"name1": "login_to_fc",
 		"label": "Login to Frappe Cloud",
 		"type": "Route",

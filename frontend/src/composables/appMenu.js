@@ -3,7 +3,6 @@ import AppsIcon from '@/components/Icons/AppsIcon.vue'
 import { openSettings, isMobileView } from '@/composables/settings'
 import { isPhone } from '@/composables/phone'
 import { showAboutModal } from '@/composables/modals'
-import { openEditor as openCustomizeSidebar } from '@/components/CustomizeSidebar/editor'
 import { confirmLoginToFrappeCloud } from '@/composables/frappecloud'
 import { useCloudSettings } from '@/composables/cloudSettings'
 import CreditCardIcon from '~icons/lucide/credit-card'
@@ -78,13 +77,6 @@ export function useAppMenu(getItems) {
           icon,
           label,
           onClick: openGeneralSettings,
-        }
-      case 'customize_sidebar':
-        return {
-          icon,
-          label,
-          onClick: openCustomizeSidebar,
-          condition: () => !isMobileView.value,
         }
       case 'login_to_fc':
         if (canManageBilling) {

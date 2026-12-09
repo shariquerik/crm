@@ -157,3 +157,15 @@ class TestFCRMSettings(IntegrationTestCase):
 		settings = frappe.get_single("FCRM Settings")
 		about = next(item for item in settings.dropdown_items if item.name1 == "about")
 		self.assertEqual(about.parent_submenu, "help")
+
+	def test_migrate_drops_the_customize_sidebar_row(self):
+		"""Customize sidebar left the App menu for a button on the sidebar's edge."""
+		settings = frappe.get_single("FCRM Settings")
+		settings.append(
+			"dropdown_items",
+			{"name1": "customize_sidebar", "label": "Customize sidebar", "type": "Route", "is_standard": 1},
+		)
+		settings.save()
+		after_migrate()
+		names = [item.name1 for item in frappe.get_single("FCRM Settings").dropdown_items]
+		self.assertNotIn("customize_sidebar", names)

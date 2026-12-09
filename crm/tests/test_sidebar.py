@@ -11,7 +11,6 @@ from crm.api import sidebar as api
 from crm.api.sidebar import get_sidebar, get_sidebar_layer, save_sidebar_layer, search_sidebar_doctypes
 from crm.fcrm import sidebar
 from crm.fcrm.sidebar import SIDEBAR, get_items_for_boot
-from crm.patches.v1_0 import add_customize_sidebar_menu_item
 
 AGENT = "sidebar.agent@example.com"
 OTHER_AGENT = "sidebar.other@example.com"
@@ -428,37 +427,3 @@ class TestSidebarApiContracts(IntegrationTestCase):
 		self.assertIn("ToDo", names)
 		self.assertTrue(all(isinstance(name, str) for name in names))
 		self.assertLessEqual(len(search_sidebar_doctypes()), 20)
-
-
-class TestCustomizeSidebarPatch(IntegrationTestCase):
-	def test_the_menu_item_lands_after_settings(self):
-		# A site from before the item, whose admin moved Settings to the end of the menu.
-		table = {"parenttype": "FCRM Settings", "parentfield": "dropdown_items"}
-		frappe.db.delete("CRM Dropdown Item", {**table, "name1": "customize_sidebar"})
-		last = max(frappe.get_all("CRM Dropdown Item", filters=table, pluck="idx"))
-		frappe.db.set_value("CRM Dropdown Item", {**table, "name1": "settings"}, "idx", last + 1)
-
-		add_customize_sidebar_menu_item.execute()
-		names = [row.name1 for row in frappe.get_single("FCRM Settings").dropdown_items]
-		self.assertEqual(names[-2:], ["settings", "customize_sidebar"])
-
-		add_customize_sidebar_menu_item.execute()
-		names = [row.name1 for row in frappe.get_single("FCRM Settings").dropdown_items]
-		self.assertEqual(names.count("customize_sidebar"), 1)
-
-	def test_the_patch_migrates_a_menu_from_before_help(self):
-		# A released site: About sits at the top level, and after_migrate has not moved it into Help yet.
-		# It also keeps a built-in row that the hook dropped since.
-		settings = frappe.get_single("FCRM Settings")
-		settings.append("dropdown_items", {"name1": "logout", "label": "Log out", "is_standard": 1})
-		settings.save()
-		table = {"parenttype": "FCRM Settings", "parentfield": "dropdown_items"}
-		frappe.db.delete("CRM Dropdown Item", {**table, "name1": "customize_sidebar"})
-		frappe.db.set_value("CRM Dropdown Item", {**table, "parent_submenu": "help"}, "parent_submenu", "")
-
-		add_customize_sidebar_menu_item.execute()
-		rows = {row.name1: row for row in frappe.get_single("FCRM Settings").dropdown_items}
-		self.assertIn("customize_sidebar", rows)
-		self.assertEqual(rows["about"].parent_submenu, "help")
-		self.assertEqual(rows["documentation"].parent_submenu, "help")
-		self.assertFalse(rows["logout"].parent_submenu)
