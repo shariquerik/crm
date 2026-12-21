@@ -11,7 +11,20 @@ from crm.api.me import CRM_ALLOWED_ROLES
 from crm.api.setup.setup_draft import clear_draft
 
 SetupMode = Literal["flow", "guided"]
-Step = Literal["sample_data", "website", "channels", "email", "form", "import", "team", "owners", "pipeline"]
+Step = Literal[
+	"sample_data",
+	"website",
+	"channels",
+	"email",
+	"form",
+	"import",
+	"team",
+	"owners",
+	"pipeline",
+	"lead_statuses",
+	"lead_sources",
+	"lost_reasons",
+]
 # off: a lead channel the Channels step did not pick, so it is not a to-do
 StepStatus = Literal["done", "skipped", "off"]
 
@@ -164,4 +177,4 @@ def has_team() -> bool:
 DONE_ELSEWHERE = {"email": has_inbox, "form": has_web_form, "team": has_team}
 BRANCHES = ("email", "form", "import")
 # never a setup to-do: the sample data answer, and Ready's next steps (an `extra` piece in steps.js)
-OPTIONAL_STEPS = ("sample_data", "pipeline")
+OPTIONAL_STEPS = ("sample_data", "pipeline", "lead_statuses", "lead_sources", "lost_reasons")
